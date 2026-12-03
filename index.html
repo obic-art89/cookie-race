@@ -121,7 +121,7 @@ window.onerror=function(m,s,l){if(window.__crReady||/ResizeObserver|^Script erro
     <div><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="19" fill="#D9A15B" stroke="#141414" stroke-width="4"/><circle cx="21" cy="22" r="3" fill="#4a2a14"/><circle cx="34" cy="25" r="3" fill="#4a2a14"/><circle cx="26" cy="36" r="3" fill="#4a2a14"/></svg><b>Grab the cookies</b><span>Every cookie gives you a speed boost.</span></div>
     <div><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="16" y="8" width="24" height="40" rx="4" fill="#6B3A1E" stroke="#141414" stroke-width="4"/><path d="M28 12v32M19 28h18" stroke="#3d1f0d" stroke-width="3"/></svg><b>Jump over the chocolates</b><span>Bump into one and you wobble and slow down.</span></div>
     <div><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M40 25a7 7 0 0 1 0 14" fill="none" stroke="#141414" stroke-width="4"/><rect x="10" y="17" width="30" height="32" rx="6" fill="#fff" stroke="#141414" stroke-width="4"/><ellipse cx="25" cy="20" rx="11" ry="3" fill="#6B3A1E"/><rect x="12" y="35" width="26" height="5" fill="#E4572E"/><path d="M18 12c-3-3 3-5 0-8M26 12c-3-3 3-5 0-8M34 12c-3-3 3-5 0-8" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/></svg><b>Hide from hot chocolate</b><span>When the mug shakes, hold Hide until the rain stops.</span></div>
-    <div><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="14" y="6" width="28" height="46" rx="4" fill="#FFC93C" stroke="#141414" stroke-width="4"/><rect x="19" y="11" width="9" height="9" fill="none" stroke="#141414" stroke-width="3"/><path d="M31 28l6-2" stroke="#141414" stroke-width="3" stroke-linecap="round"/></svg><b>Run!</b><span>Who is quickest to the yellow door wins. With the camera, run on the spot to go faster!</span></div>
+    <div><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="14" y="6" width="28" height="46" rx="4" fill="#FFC93C" stroke="#141414" stroke-width="4"/><rect x="19" y="11" width="9" height="9" fill="none" stroke="#141414" stroke-width="3"/><path d="M31 28l6-2" stroke="#141414" stroke-width="3" stroke-linecap="round"/></svg><b>Run!</b><span>Who is quickest to the yellow door wins. With the camera, run on the spot: the faster your feet, the faster you go!</span></div>
   </div>
 </section>
 
@@ -193,7 +193,7 @@ function blob(c,x,y,s,o){
   c.save();if(o.alpha!=null)c.globalAlpha=o.alpha;
   if(o.tilt){c.translate(x,y);c.rotate(o.tilt);c.translate(-x,-y)}
   c.lineCap='round';c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=lw;
-  const sw=o.run?Math.sin(t*15):0,al=13*s;
+  const sw=o.run?Math.sin(o.ph!=null?o.ph:t*15):0,al=13*s;
   c.beginPath();
   for(const k of[-1,1]){const hx=x+k*r*.36,a=k*sw*.55,fx=hx+Math.sin(a)*leg,fy=hip+Math.cos(a)*leg;c.moveTo(hx,hip-r*.1);c.lineTo(fx,fy);c.lineTo(fx+4*s,fy)}
   for(const k of[-1,1]){const a=(cr?1.25:ch.arms)+(o.run?k*sw*.35:Math.sin(t*3+k)*.12),sx=x+k*r*.82,sy=cy+r*.12;c.moveTo(sx,sy);c.lineTo(sx+k*Math.cos(a)*al,sy-Math.sin(a)*al)}
@@ -252,15 +252,16 @@ function renderCount(){document.querySelectorAll('#count button').forEach(b=>b.s
 function renderMode(){
   $('#modeBox').hidden=!camAvail;
   document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
-  $('#modeNote').textContent=!camAvail?'Want to jump for real? The camera version of this game works in Chrome on a computer with a camera.':mode==='cam'?'The camera watches you: jump for real to jump, squat down to hide, run on the spot to go faster. Best on a laptop in Chrome, standing 2 or 3 big steps back. The picture stays on this computer and nothing is recorded.'+(n>2?' Three or four players need lots of room: one or two is easiest.':''):'Tap the screen or use the keyboard.'}
+  $('#modeNote').textContent=!camAvail?'Want to jump for real? The camera version of this game works in Chrome on a computer with a camera.':mode==='cam'?'The camera watches you: jump for real to jump, squat down to hide, run on the spot to move: faster feet, faster runner. Best on a laptop in Chrome, standing 2 or 3 big steps back. The picture stays on this computer and nothing is recorded.'+(n>2?' Three or four players need lots of room: one or two is easiest.':''):'Tap the screen or use the keyboard.'}
 
 /* ---------- camera: live body tracking ---------- */
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const vid=$('#vid'),BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 let stream=null,poseLM=null,poseN=0,camRaf=0,lastVT=-1,movers=[],camState='off',statT=0,camLast=0,detCost=0,detN=0,delegate='GPU',switching=false;
 class Mover{
-  constructor(){this.base=null;this.T=null;this.air=false;this.airT=0;this.down=false;this.jumps=0;this.squats=0;this.steps=0;this.side=0;this.st=[];this.run=0;this.x=null;this.seen=-9;this.lastY=null;this.lastT=0;this.vy=0;this.flash=0;this.lm=null;this.still=0;this.ev=false}
+  constructor(){this.base=null;this.T=null;this.air=false;this.airT=0;this.down=false;this.jumps=0;this.squats=0;this.steps=0;this.side=0;this.st=[];this.run=0;this.cad=0;this.x=null;this.seen=-9;this.lastY=null;this.lastT=0;this.vy=0;this.flash=0;this.lm=null;this.still=0;this.ev=false}
   miss(t){if(t-this.seen>.5){this.lm=null;this.down=false;this.air=false}}
+  cadAt(t){const s=this.st,n=s.length;if(n<2)return 0;const last=s[n-1],since=t-last;if(since>1.2)return 0;const k=Math.min(4,n-1),avg=(last-s[n-1-k])/k;let c=1/Math.max(.12,avg);if(since>avg*1.5)c=Math.min(c,1/since);return Math.min(6,c)}
   feed(lm,t,calib){
     const a=lm[11],b=lm[12],vis=p=>p&&(p.visibility==null?1:p.visibility);
     if(!a||!b||Math.min(vis(a),vis(b))<.4){this.miss(t);return}
@@ -275,10 +276,10 @@ class Mover{
     if(calib){this.base+=(y-this.base)*Math.min(1,dt*5);this.air=false;this.down=false;return}
     const d=(y-this.base)/this.T;
     let pr=null;for(const[i,j]of[[25,26],[27,28],[15,16]]){const A=lm[i],B=lm[j];if(A&&B&&Math.min(vis(A),vis(B))>.5){pr=[A,B];break}}
-    if(pr){const s=(pr[0].y-pr[1].y)/this.T,sd=s>.1?1:s<-.1?-1:0;if(sd&&sd!==this.side){if(this.side){this.steps++;this.st.push(t)}this.side=sd}}
-    while(this.st.length&&t-this.st[0]>1.5)this.st.shift();
-    this.run+=(Math.max(0,Math.min(1,(this.st.length/1.5-.5)/3))-this.run)*Math.min(1,dt*3);
-    const running=this.run>.25;
+    if(this.st.length&&t-this.st[this.st.length-1]>1.2)this.st.length=0;
+    if(pr){const s=(pr[0].y-pr[1].y)/this.T,sd=s>.08?1:s<-.08?-1:0;if(sd&&sd!==this.side){if(this.side){this.steps++;this.st.push(t);if(this.st.length>6)this.st.shift()}this.side=sd}}
+    this.cad+=(this.cadAt(t)-this.cad)*Math.min(1,dt*4);this.run=Math.min(1,this.cad/4.5);
+    const running=this.cad>1.2;
     if(!this.air&&!this.down&&(running?(d<-.28&&this.vy<-1):((d<-.16&&this.vy<-.7)||d<-.3))){this.air=true;this.airT=0;this.jumps++;this.flash=.6;this.ev=true}
     else if(this.air){this.airT+=dt;if(d>-.07)this.air=false;else if(this.airT>1.2){this.air=false;this.base=y}}
     if(!this.down&&!this.air&&d>.38){this.down=true;this.squats++}
@@ -298,7 +299,9 @@ function camDetect(now,calib){
   else{const used=new Set();for(const p of people){let bi=-1,bd=9;movers.forEach((m,i)=>{if(used.has(i))return;const d=Math.abs((m.x??(i+.5)/movers.length)-p.x);if(d<bd){bd=d;bi=i}});if(bi>=0){used.add(bi);out[bi]=p}}}
   out.forEach((p,i)=>p?movers[i].feed(p.lm,t,calib):movers[i].miss(t));
 }
-function tickMovers(dt){const t=performance.now()/1000;for(const m of movers){m.flash-=dt;if(t-m.seen>.35){m.run=Math.max(0,m.run-dt*1.5);m.st.length=0}}}
+function tickMovers(dt){const t=performance.now()/1000;for(const m of movers){m.flash-=dt;if(t-m.seen>.35){m.cad=Math.max(0,m.cad-dt*4);m.run=Math.min(1,m.cad/4.5);m.st.length=0}}}
+const tier=c=>c<.4?'stopped':c<2?'walking':c<3?'jogging':c<3.8?'running':'sprinting!';
+window.cookieRaceTest.movers=()=>movers;
 function drawCam(el,big){
   if(!el||el.hidden)return;const{c,W,H}=fit(el);c.fillStyle='#2a2730';c.fillRect(0,0,W,H);
   if(stream&&vid.videoWidth){const vw=vid.videoWidth,vh=vid.videoHeight,k=Math.max(W/vw,H/vh),dw=vw*k,dh=vh*k;c.save();c.translate(W,0);c.scale(-1,1);c.globalAlpha=big?1:.85;c.drawImage(vid,(W-dw)/2,(H-dh)/2,dw,dh);c.restore();
@@ -311,7 +314,7 @@ function drawCam(el,big){
 }
 function camMsg(s){$('#camMsg').textContent=s}
 function camStat(){
-  $('#camStat').innerHTML=movers.map((m,i)=>{const nm=(P[i].name||'').trim()||'Player '+(i+1);return`<div><b>${esc(nm)}</b><span>${!m.lm?"Can't see you yet":m.jumps+' jump'+(m.jumps===1?'':'s')+' · '+m.squats+' squat'+(m.squats===1?'':'s')+' · '+m.steps+' step'+(m.steps===1?'':'s')+(m.jumps&&m.squats?' · Ready!':'')}</span></div>`}).join('')}
+  $('#camStat').innerHTML=movers.map((m,i)=>{const nm=(P[i].name||'').trim()||'Player '+(i+1);return`<div><b>${esc(nm)}</b><span>${!m.lm?"Can't see you yet":m.jumps+' jump'+(m.jumps===1?'':'s')+' · '+m.squats+' squat'+(m.squats===1?'':'s')+' · '+m.steps+' step'+(m.steps===1?'':'s')+(m.cad>=.4?' · '+tier(m.cad):'')+(m.jumps&&m.squats?' · Ready!':'')}</span></div>`}).join('')}
 async function camStart(){
   if(!stream){stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});vid.srcObject=stream;await vid.play()}
   if(!poseLM||poseN!==n){camMsg('Loading the body tracker… (the first time takes a few seconds)');
@@ -359,7 +362,7 @@ function makeTrack(R){const a=[],cm=mode==='cam',gap=cm?380:260;let x=520,lc=-1e
   return a.sort((p,q)=>p.x-q.x)}
 function makeEvents(R){const e=[];let t=6+R()*1.5;while(t<150){e.push({w:t,p:t+WARN,e:t+WARN+1.8});t+=9+R()*3+(mode==='cam'?2:0)}return e}
 function evAt(t){for(let i=0;i<EV.length;i++){const e=EV[i];if(t>=e.w&&t<e.e)return i;if(t<e.w)break}return -1}
-function mk(o){return Object.assign({x:100,h:0,vy:0,hideHeld:false,hk:false,hp:false,hm:false,prevHide:false,jumps:0,squats:0,run:0,steps:0,hiding:false,boost:0,stun:0,sticky:0,got:new Set(),hit:new Set(),cookies:0,fin:null,place:0,splash:-1,jb:0,msg:'',mt:0,flash:0},o)}
+function mk(o){return Object.assign({x:100,h:0,vy:0,hideHeld:false,hk:false,hp:false,hm:false,prevHide:false,jumps:0,squats:0,run:0,cad:0,steps:0,sp:0,ph:0,hiding:false,boost:0,stun:0,sticky:0,got:new Set(),hit:new Set(),cookies:0,fin:null,place:0,splash:-1,jb:0,msg:'',mt:0,flash:0},o)}
 function sizeStage(){const h=Math.max(300,mode==='cam'?innerHeight-195:Math.min(innerHeight-150,70+lanes.length*240));stage.style.height=h+'px';resize()}
 function resize(){const b=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);VW=Math.max(1,b.width);VH=Math.max(1,b.height);cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr);laneH=(VH-HUD)/Math.max(1,lanes.length);SC=Math.min(laneH/150,VW/460)}
 function startRace(){
@@ -367,16 +370,16 @@ function startRace(){
   if(cm)movers=P.slice(0,n).map(()=>new Mover());
   const R=rng((Math.random()*2147483647)|0);track=makeTrack(R);EV=makeEvents(R);racers=[];lanes=[];
   for(let i=0;i<n;i++){const p=P[i],r=mk({name:(p.name||'').trim()||'Player '+(i+1),col:p.col,ch:p.ch,robot:false,lane:i,pace:1});racers.push(r);lanes.push(r)}
-  if(robots&&n<4){const used=new Set(P.slice(0,n).map(p=>p.col));[0,1,2,3].filter(k=>!used.has(k)).forEach((col,j)=>racers.push(mk({name:ROBO[j],col,ch:(j*2+1)%4,robot:true,lane:-1,pace:cm?.9+Math.random()*.05:.95+Math.random()*.04,ai:{jumpAt:62+Math.random()*30,miss:.15+Math.random()*.15,cp:.45,hideAt:1e9,done:new Set()}})))}
+  if(robots&&n<4){const used=new Set(P.slice(0,n).map(p=>p.col));[0,1,2,3].filter(k=>!used.has(k)).forEach((col,j)=>racers.push(mk({name:ROBO[j],col,ch:(j*2+1)%4,robot:true,lane:-1,pace:cm?.88+Math.random()*.05:.95+Math.random()*.04,ai:{jumpAt:62+Math.random()*30,miss:.15+Math.random()*.15,cp:.45,hideAt:1e9,done:new Set()}})))}
   drops=[];phase='count';pre=3;raceT=0;goT=0;doneT=0;curEv=-1;wasPour=false;finCount=0;shown=false;ptrs.clear();
   if(document.activeElement)document.activeElement.blur();
   document.body.classList.add('racing');show('race');
   $('#pip').hidden=!cm;
-  $('#tip').textContent=cm?'Jump for real to jump. Squat down to hide. Run on the spot to go faster.'+(n>1?' Stay in your spot: Player 1 on the left.':''):coarse?(n>1?'Each lane is one player. Tap the right side to jump, hold the left side to hide.':'Tap the right side to jump. Hold the left side to hide.'):(n>1?lanes.map((r,i)=>r.name+': '+KEYS[i].t).join(' · '):'Keys: '+SOLO.t+'. Or click the lane.');
+  $('#tip').textContent=cm?'Run on the spot to move: walk, jog or sprint! Jump to jump, squat to hide.'+(n>1?' Stay in your spot: Player 1 on the left.':''):coarse?(n>1?'Each lane is one player. Tap the right side to jump, hold the left side to hide.':'Tap the right side to jump. Hold the left side to hide.'):(n>1?lanes.map((r,i)=>r.name+': '+KEYS[i].t).join(' · '):'Keys: '+SOLO.t+'. Or click the lane.');
   beep(440,.14,'square',.05);
   cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop);
 }
-function speed(r){let m=r.pace;if(mode==='cam'&&!r.robot)m*=.7+.65*r.run;if(r.boost>0)m*=1.45;if(r.stun>0)m*=.3;if(r.sticky>0)m*=.45;if(r.hiding)m*=.4;return BASE*m}
+function speed(r){let m=r.pace;if(mode==='cam'&&!r.robot)m*=Math.min(1.8,(r.cad||0)*.42);if(r.boost>0)m*=1.45;if(r.stun>0)m*=.3;if(r.sticky>0)m*=.45;if(r.hiding)m*=.4;return BASE*m}
 function say(r,t){r.msg=t;r.mt=1.1}
 function jump(r){r.vy=JV;r.h=.01;r.jb=0;if(!r.robot){r.jumps++;beep(330,.14,'square',.035,660)}}
 function press(r){if(phase!=='run'||r.fin!=null)return;if(r.h<=0)jump(r);else r.jb=mode==='cam'?.25:.14}
@@ -392,10 +395,10 @@ function collide(r){const by=r.h+(r.hiding?20:27);
     else if(!r.got.has(it.id)){const dy=by-it.y;if(d*d+dy*dy<676){r.got.add(it.id);r.cookies++;r.boost=1.6;say(r,'Yum!');if(!r.robot){beep(988,.07,'triangle',.05);beep(1319,.09,'triangle',.05,0,.06)}}}}}
 function step(r,dt,ei,pouring){
   r.mt-=dt;r.flash-=dt;
-  if(r.fin!=null){if(r.x<L+40)r.x+=110*dt;if(r.h>0){r.vy-=GRAV*dt;r.h=Math.max(0,r.h+r.vy*dt)}return}
+  if(r.fin!=null){if(r.x<L+40){r.x+=110*dt;r.ph+=dt*8}if(r.h>0){r.vy-=GRAV*dt;r.h=Math.max(0,r.h+r.vy*dt)}return}
   if(r.robot)robotAI(r,ei);else{r.hideHeld=r.hk||r.hp||r.hm;if(r.hideHeld&&!r.prevHide)r.squats++;r.prevHide=r.hideHeld}
   r.hiding=r.hideHeld&&r.h<=0;
-  r.x+=speed(r)*dt;
+  const v=speed(r);r.sp=v;r.ph+=dt*v/BASE*15;r.x+=v*dt;
   if(r.h>0){r.vy-=GRAV*dt;r.h+=r.vy*dt;if(r.h<=0){r.h=0;r.vy=0;if(r.jb>0)jump(r)}}
   r.jb-=dt;r.boost-=dt;r.stun-=dt;r.sticky-=dt;
   if(pouring&&!r.hiding&&r.splash!==ei){r.splash=ei;r.sticky=3;r.boost=0;say(r,'Sticky!');if(!r.robot)beep(160,.45,'sawtooth',.05,70)}
@@ -406,7 +409,7 @@ function update(dt){
   if(phase==='count'){const b=Math.ceil(pre);pre-=dt;const a=Math.ceil(pre);if(a!==b&&a>0)beep(440,.14,'square',.05);if(pre<=0){phase='run';raceT=0;goT=.9;beep(880,.35,'square',.06)}return}
   if(phase!=='run'&&phase!=='done')return;
   if(phase==='run')raceT+=dt;
-  if(mode==='cam'&&phase==='run')lanes.forEach((r,i)=>{const m=movers[i];if(!m)return;if(m.ev){m.ev=false;press(r);r.flash=.18}r.hm=m.down;r.run=m.run;r.steps=m.steps})
+  if(mode==='cam'&&phase==='run')lanes.forEach((r,i)=>{const m=movers[i];if(!m)return;if(m.ev){m.ev=false;press(r);r.flash=.18}r.hm=m.down;r.cad=m.cad;r.run=m.run;r.steps=m.steps})
   goT-=dt;
   const ei=evAt(raceT),pouring=ei>=0&&raceT>=EV[ei].p;
   if(ei!==curEv){
@@ -420,10 +423,11 @@ function update(dt){
   for(const d of drops)d.y+=d.v*dt;
   if(drops.length)drops=drops.filter(d=>d.y<VH+10);
   if(phase==='run')for(const r of racers)step(r,dt,ei,pouring);else for(const r of racers)step(r,dt,-1,false);
+  if(phase==='run'&&raceT>180)for(const r of racers)if(r.fin==null){r.fin=Infinity;r.place=++finCount}
   if(phase==='run'&&racers.every(r=>r.fin!=null)){phase='done';doneT=0}
   if(phase==='done'){doneT+=dt;if(doneT>1.6&&!shown){shown=true;showResults()}}
 }
-function look(o,alpha){return{fill:COLS[o.col].f,ch:o.ch,t:clock+o.col,run:(phase==='run'||phase==='done')&&o.h<=0&&!o.hiding&&!(o.fin!=null&&o.x>=L+40),crouch:o.hiding,umb:o.hiding,sticky:o.sticky>0,stun:o.stun>0,tilt:o.stun>0?-.28:0,robot:o.robot,alpha}}
+function look(o,alpha){return{fill:COLS[o.col].f,ch:o.ch,t:clock+o.col,run:(phase==='run'||phase==='done')&&o.h<=0&&!o.hiding&&!(o.fin!=null&&o.x>=L+40)&&(o.fin!=null||o.sp>6),ph:o.ph,crouch:o.hiding,umb:o.hiding,sticky:o.sticky>0,stun:o.stun>0,tilt:o.stun>0?-.28:0,robot:o.robot,alpha}}
 function drawLane(c,r,top,h){
   const s=SC,gh=Math.max(18,h*.16),gy=top+h-gh,vw=VW/s,cam=r.x-vw*.34,zx=VW*.25;
   c.save();c.beginPath();c.rect(0,top,VW,h);c.clip();
@@ -446,15 +450,16 @@ function drawLane(c,r,top,h){
   const fs=Math.round(Math.max(15,Math.min(20,h*.14)));c.font=fs+'px '+FONT;const tw=c.measureText(r.name).width,ct='×'+r.cookies,cw=c.measureText(ct).width,ph=fs+10,ck=fs*.42,px=8,py=top+8;
   rr(c,px,py,12+tw+10+ck*2+4+cw+12,ph,ph/2);c.fillStyle=COLS[r.col].f;c.fill();c.lineWidth=2.5;c.strokeStyle=INK;c.stroke();
   c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText(r.name,px+12,py+ph/2+1);cookie(c,px+12+tw+10+ck,py+ph/2,ck);c.fillStyle=INK;c.fillText(ct,px+12+tw+10+ck*2+4,py+ph/2+1);
-  if(r.fin!=null)txt(c,ORD[r.place-1]+' · '+r.fin.toFixed(2)+'s',VW-10,py+ph/2,fs+2,'#1d6b34','right');
+  if(r.fin!=null)txt(c,isFinite(r.fin)?ORD[r.place-1]+' · '+r.fin.toFixed(2)+'s':'Out of time',VW-10,py+ph/2,fs+2,'#1d6b34','right');
   if(r.fin==null){
     const cm=mode==='cam';
-    if(cm){const bw=Math.min(120,VW*.28),by=py+ph+6;rr(c,px,by,bw,12,6);c.fillStyle='#fff';c.fill();if(r.run>.02){rr(c,px+2,by+2,Math.max(8,(bw-4)*r.run),8,4);c.fillStyle='#F28C28';c.fill()}rr(c,px,by,bw,12,6);c.lineWidth=2;c.strokeStyle=INK;c.stroke();c.font='14px '+FONT;c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText('run power',px+bw+8,by+7)}
+    if(cm){const bw=Math.min(120,VW*.28),by=py+ph+6;rr(c,px,by,bw,12,6);c.fillStyle='#fff';c.fill();if(r.run>.02){rr(c,px+2,by+2,Math.max(8,(bw-4)*r.run),8,4);c.fillStyle='#F28C28';c.fill()}rr(c,px,by,bw,12,6);c.lineWidth=2;c.strokeStyle=INK;c.stroke();c.font='14px '+FONT;c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText(phase==='run'?tier(r.cad):'run power',px+bw+8,by+7)}
     c.setLineDash([5,7]);c.strokeStyle='rgba(20,20,20,.3)';c.lineWidth=2;c.beginPath();c.moveTo(zx,py+ph+(cm?26:8));c.lineTo(zx,gy);c.stroke();c.setLineDash([]);
-    if(phase==='count'){const z=Math.max(16,Math.min(22,h*.15));txt(c,cm?'SQUAT':'HOLD here',zx/2,top+h*.44,z);txt(c,'to hide',zx/2,top+h*.44+z,z);txt(c,cm?'JUMP':'TAP here',VW*.8,top+h*.44,z);txt(c,'to jump',VW*.8,top+h*.44+z,z);if(cm)txt(c,'RUN on the spot to go faster!',VW*.55,top+h*.2,z)}
-    else{const z=Math.max(13,Math.min(16,gh*.7));txt(c,cm?'squat: hide':'hold: hide',zx/2,gy+gh*.62,z);txt(c,cm?'jump: jump':'tap: jump',VW*.8,gy+gh*.62,z);if(cm)txt(c,'run: faster',VW*.52,gy+gh*.62,z)}
+    if(phase==='count'){const z=Math.max(16,Math.min(22,h*.15));txt(c,cm?'SQUAT':'HOLD here',zx/2,top+h*.44,z);txt(c,'to hide',zx/2,top+h*.44+z,z);txt(c,cm?'JUMP':'TAP here',VW*.8,top+h*.44,z);txt(c,'to jump',VW*.8,top+h*.44+z,z);if(cm)txt(c,'RUN on the spot to move!',VW*.55,top+h*.2,z)}
+    else{const z=Math.max(13,Math.min(16,gh*.7));txt(c,cm?'squat: hide':'hold: hide',zx/2,gy+gh*.62,z);txt(c,cm?'jump: jump':'tap: jump',VW*.8,gy+gh*.62,z);if(cm)txt(c,'run: move',VW*.52,gy+gh*.62,z)}
     const m=cm&&movers[lanes.indexOf(r)];
     if(m&&!m.lm)txt(c,"Step into the camera!",VW*.55,top+h*.3,Math.max(16,Math.min(22,h*.15)),RED);
+    else if(m&&phase==='run'&&raceT>1.5&&r.cad<.4&&!r.hiding&&evAt(raceT)<0)txt(c,'Run on the spot to move!',VW*.55,top+h*.3,Math.max(16,Math.min(22,h*.15)),'#B85C00');
   }
   c.restore();
 }
@@ -482,11 +487,11 @@ function showResults(){
   cancelAnimationFrame(raf);phase='idle';document.body.classList.remove('racing');camStop();
   const order=racers.slice().sort((a,b)=>a.fin-b.fin),w=order[0],hum=order.find(o=>!o.robot),best=store.get('cr_best',null);
   let line='';
-  if(hum&&(!best||typeof best.t!=='number'||hum.fin<best.t)){store.set('cr_best',{n:hum.name,t:hum.fin});line='New record! '+hum.name+' in '+hum.fin.toFixed(2)+'s'}
+  if(hum&&isFinite(hum.fin)&&(!best||typeof best.t!=='number'||hum.fin<best.t)){store.set('cr_best',{n:hum.name,t:hum.fin});line='New record! '+hum.name+' in '+hum.fin.toFixed(2)+'s'}
   else if(best&&typeof best.t==='number')line='Fastest ever: '+best.n+' in '+best.t.toFixed(2)+'s';
   $('#winT').textContent=w.robot?w.name+' is the quickest! Can you beat the robots next time?':w.name+' is the quickest!';
   $('#best').textContent=line;
-  $('#board').innerHTML=order.map((o,i)=>`<li><span class="place">${i+1}</span><canvas data-k="${i}"></canvas><span class="nm">${esc(o.name)}<small>${o.robot?'Robot racer':'Player '+(o.lane+1)+' · '+o.jumps+' jump'+(o.jumps===1?'':'s')+', '+o.squats+(mode==='cam'?' squat':' hide')+(o.squats===1?'':'s')+(mode==='cam'?', '+o.steps+' steps':'')}</small></span><span class="tm">${o.fin.toFixed(2)}s<small>${o.cookies} cookie${o.cookies===1?'':'s'}</small></span></li>`).join('');
+  $('#board').innerHTML=order.map((o,i)=>`<li><span class="place">${i+1}</span><canvas data-k="${i}"></canvas><span class="nm">${esc(o.name)}<small>${o.robot?'Robot racer':'Player '+(o.lane+1)+' · '+o.jumps+' jump'+(o.jumps===1?'':'s')+', '+o.squats+(mode==='cam'?' squat':' hide')+(o.squats===1?'':'s')+(mode==='cam'?', '+o.steps+' steps':'')}</small></span><span class="tm">${isFinite(o.fin)?o.fin.toFixed(2)+'s':'Out of time'}<small>${o.cookies} cookie${o.cookies===1?'':'s'}</small></span></li>`).join('');
   show('results');
   document.querySelectorAll('#board canvas').forEach(el=>{const o=order[+el.dataset.k],{c,W,H}=fit(el);c.clearRect(0,0,W,H);blob(c,W/2,H-4,H/60,{fill:COLS[o.col].f,ch:o.ch,robot:o.robot})});
   {const{c,W,H}=fit($('#wincv'));c.fillStyle='#fff';c.fillRect(0,0,W,H);const s=H/70,gy=H-12;c.strokeStyle=INK;c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(8,gy);c.lineTo(W-8,gy);c.stroke();cookie(c,W*.2,H*.22,6*s);cookie(c,W*.82,H*.3,5*s);blob(c,W/2,gy,s,{fill:COLS[w.col].f,ch:w.ch,robot:w.robot,t:2})}
