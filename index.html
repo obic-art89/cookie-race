@@ -70,6 +70,7 @@ button:focus-visible,input:focus-visible{outline:3px dashed #2a7de1;outline-offs
 .pip{width:124px;height:93px;border:3px solid var(--line);border-radius:12px;flex:none;background:#2a2730;display:block}
 .vid{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 .btn:disabled{opacity:.5;cursor:default}
+.warn{margin:12px auto 0;max-width:760px;padding:12px 16px;border:3px solid #141414;border-radius:14px;background:#FFF3C4;color:#141414;font-size:18px;line-height:1.35;overflow-wrap:anywhere}
 .acts{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
 .racewrap{max-width:1100px;margin:0 auto;padding:6px max(2vw,8px) 16px}
 .stage{position:relative;height:520px;border:4px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -95,6 +96,10 @@ button:focus-visible,input:focus-visible{outline:3px dashed #2a7de1;outline-offs
 </style>
 </head>
 <body>
+<div id="nojs" class="warn" role="alert"><b>The game can't start here.</b> If you opened it from Messages, open this link in Safari instead: obic-art89.github.io/cookie-race</div>
+<script>
+window.onerror=function(m,s,l){if(window.__crReady||/ResizeObserver|^Script error/i.test(String(m)))return;var w=document.getElementById('nojs');if(!w)return;w.style.display='block';w.innerHTML='';var b=document.createElement('b');b.textContent='The game hit a problem on this device. Please send a photo of this box: ';w.appendChild(b);w.appendChild(document.createTextNode(String(m).slice(0,160)+' (line '+l+') | '+navigator.userAgent.slice(0,150)))};
+</script>
 <header class="top">
   <div><h1>The Great Cookie Race</h1><p class="sub">Grab the cookies, jump the chocolates, hide from the hot chocolate.</p></div>
   <button class="btn sm" id="snd" type="button" aria-pressed="true">Sound on</button>
@@ -513,6 +518,7 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#cards').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.i!=null&&t.tagName==='INPUT'){P[+t.dataset.i].name=t.value.slice(0,14);save()}});
 
 sndUI();renderCount();show('start');
+window.__crReady=true;$('#nojs').style.display='none';
 if(document.fonts&&document.fonts.load)document.fonts.load('20px "Gochi Hand"').then(()=>{if(reduce&&!$('#start').hidden)heroDraw(0)}).catch(()=>{});
 }
 </script>
