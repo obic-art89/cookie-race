@@ -121,7 +121,7 @@ window.onerror=function(m,s,l){if(window.__crReady||/ResizeObserver|^Script erro
     <div><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="19" fill="#D9A15B" stroke="#141414" stroke-width="4"/><circle cx="21" cy="22" r="3" fill="#4a2a14"/><circle cx="34" cy="25" r="3" fill="#4a2a14"/><circle cx="26" cy="36" r="3" fill="#4a2a14"/></svg><b>Grab the cookies</b><span>Every cookie gives you a speed boost.</span></div>
     <div><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="16" y="8" width="24" height="40" rx="4" fill="#6B3A1E" stroke="#141414" stroke-width="4"/><path d="M28 12v32M19 28h18" stroke="#3d1f0d" stroke-width="3"/></svg><b>Jump over the chocolates</b><span>Bump into one and you wobble and slow down.</span></div>
     <div><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M40 25a7 7 0 0 1 0 14" fill="none" stroke="#141414" stroke-width="4"/><rect x="10" y="17" width="30" height="32" rx="6" fill="#fff" stroke="#141414" stroke-width="4"/><ellipse cx="25" cy="20" rx="11" ry="3" fill="#6B3A1E"/><rect x="12" y="35" width="26" height="5" fill="#E4572E"/><path d="M18 12c-3-3 3-5 0-8M26 12c-3-3 3-5 0-8M34 12c-3-3 3-5 0-8" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/></svg><b>Hide from hot chocolate</b><span>When the mug shakes, hold Hide until the rain stops.</span></div>
-    <div><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="14" y="6" width="28" height="46" rx="4" fill="#FFC93C" stroke="#141414" stroke-width="4"/><rect x="19" y="11" width="9" height="9" fill="none" stroke="#141414" stroke-width="3"/><path d="M31 28l6-2" stroke="#141414" stroke-width="3" stroke-linecap="round"/></svg><b>Run!</b><span>Who is quickest to the yellow door wins.</span></div>
+    <div><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="14" y="6" width="28" height="46" rx="4" fill="#FFC93C" stroke="#141414" stroke-width="4"/><rect x="19" y="11" width="9" height="9" fill="none" stroke="#141414" stroke-width="3"/><path d="M31 28l6-2" stroke="#141414" stroke-width="3" stroke-linecap="round"/></svg><b>Run!</b><span>Who is quickest to the yellow door wins. With the camera, run on the spot to go faster!</span></div>
   </div>
 </section>
 
@@ -136,7 +136,7 @@ window.onerror=function(m,s,l){if(window.__crReady||/ResizeObserver|^Script erro
   <p class="msg" id="camMsg" aria-live="polite">Starting the camera…</p>
   <div class="camwrap"><canvas id="camcv" aria-label="Camera picture with each player's body outline"></canvas></div>
   <div class="camstat" id="camStat"></div>
-  <ul class="tips"><li>Stand back 2 or 3 big steps so the camera sees you from head to knees.</li><li>Player 1 stands on the left, Player 2 on the right, and stay in your spot.</li><li>Try a jump and a squat: your counter goes up when the camera sees it.</li></ul>
+  <ul class="tips"><li>Stand back 2 or 3 big steps so the camera sees you from head to feet.</li><li>Player 1 stands on the left, Player 2 on the right, and stay in your spot.</li><li>Try a jump, a squat and running on the spot: your counters go up when the camera sees them.</li><li>Run on the spot during the race: the faster your feet, the faster you go!</li></ul>
   <div class="acts"><button class="btn" id="back2" type="button">Back</button><button class="btn go" id="camGo" type="button">Start the race!</button></div>
 </section>
 
@@ -252,14 +252,14 @@ function renderCount(){document.querySelectorAll('#count button').forEach(b=>b.s
 function renderMode(){
   $('#modeBox').hidden=!camAvail;
   document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
-  $('#modeNote').textContent=!camAvail?'Want to jump for real? The camera version of this game works in Chrome on a computer with a camera.':mode==='cam'?'The camera watches you: jump for real to jump, squat down to hide. Best on a laptop in Chrome, standing 2 or 3 big steps back. The picture stays on this computer and nothing is recorded.'+(n>2?' Three or four players need lots of room: one or two is easiest.':''):'Tap the screen or use the keyboard.'}
+  $('#modeNote').textContent=!camAvail?'Want to jump for real? The camera version of this game works in Chrome on a computer with a camera.':mode==='cam'?'The camera watches you: jump for real to jump, squat down to hide, run on the spot to go faster. Best on a laptop in Chrome, standing 2 or 3 big steps back. The picture stays on this computer and nothing is recorded.'+(n>2?' Three or four players need lots of room: one or two is easiest.':''):'Tap the screen or use the keyboard.'}
 
 /* ---------- camera: live body tracking ---------- */
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const vid=$('#vid'),BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 let stream=null,poseLM=null,poseN=0,camRaf=0,lastVT=-1,movers=[],camState='off',statT=0,camLast=0,detCost=0,detN=0,delegate='GPU',switching=false;
 class Mover{
-  constructor(){this.base=null;this.T=null;this.air=false;this.airT=0;this.down=false;this.jumps=0;this.squats=0;this.x=null;this.seen=-9;this.lastY=null;this.lastT=0;this.vy=0;this.flash=0;this.lm=null;this.still=0;this.ev=false}
+  constructor(){this.base=null;this.T=null;this.air=false;this.airT=0;this.down=false;this.jumps=0;this.squats=0;this.steps=0;this.side=0;this.st=[];this.run=0;this.x=null;this.seen=-9;this.lastY=null;this.lastT=0;this.vy=0;this.flash=0;this.lm=null;this.still=0;this.ev=false}
   miss(t){if(t-this.seen>.5){this.lm=null;this.down=false;this.air=false}}
   feed(lm,t,calib){
     const a=lm[11],b=lm[12],vis=p=>p&&(p.visibility==null?1:p.visibility);
@@ -274,7 +274,12 @@ class Mover{
     this.still=Math.abs(this.vy)<.6?this.still+dt:0;
     if(calib){this.base+=(y-this.base)*Math.min(1,dt*5);this.air=false;this.down=false;return}
     const d=(y-this.base)/this.T;
-    if(!this.air&&!this.down&&((d<-.16&&this.vy<-.7)||d<-.3)){this.air=true;this.airT=0;this.jumps++;this.flash=.6;this.ev=true}
+    let pr=null;for(const[i,j]of[[25,26],[27,28],[15,16]]){const A=lm[i],B=lm[j];if(A&&B&&Math.min(vis(A),vis(B))>.5){pr=[A,B];break}}
+    if(pr){const s=(pr[0].y-pr[1].y)/this.T,sd=s>.1?1:s<-.1?-1:0;if(sd&&sd!==this.side){if(this.side){this.steps++;this.st.push(t)}this.side=sd}}
+    while(this.st.length&&t-this.st[0]>1.5)this.st.shift();
+    this.run+=(Math.max(0,Math.min(1,(this.st.length/1.5-.5)/3))-this.run)*Math.min(1,dt*3);
+    const running=this.run>.25;
+    if(!this.air&&!this.down&&(running?(d<-.28&&this.vy<-1):((d<-.16&&this.vy<-.7)||d<-.3))){this.air=true;this.airT=0;this.jumps++;this.flash=.6;this.ev=true}
     else if(this.air){this.airT+=dt;if(d>-.07)this.air=false;else if(this.airT>1.2){this.air=false;this.base=y}}
     if(!this.down&&!this.air&&d>.38){this.down=true;this.squats++}
     else if(this.down&&d<.2)this.down=false;
@@ -293,7 +298,7 @@ function camDetect(now,calib){
   else{const used=new Set();for(const p of people){let bi=-1,bd=9;movers.forEach((m,i)=>{if(used.has(i))return;const d=Math.abs((m.x??(i+.5)/movers.length)-p.x);if(d<bd){bd=d;bi=i}});if(bi>=0){used.add(bi);out[bi]=p}}}
   out.forEach((p,i)=>p?movers[i].feed(p.lm,t,calib):movers[i].miss(t));
 }
-function tickMovers(dt){for(const m of movers)m.flash-=dt}
+function tickMovers(dt){const t=performance.now()/1000;for(const m of movers){m.flash-=dt;if(t-m.seen>.35){m.run=Math.max(0,m.run-dt*1.5);m.st.length=0}}}
 function drawCam(el,big){
   if(!el||el.hidden)return;const{c,W,H}=fit(el);c.fillStyle='#2a2730';c.fillRect(0,0,W,H);
   if(stream&&vid.videoWidth){const vw=vid.videoWidth,vh=vid.videoHeight,k=Math.max(W/vw,H/vh),dw=vw*k,dh=vh*k;c.save();c.translate(W,0);c.scale(-1,1);c.globalAlpha=big?1:.85;c.drawImage(vid,(W-dw)/2,(H-dh)/2,dw,dh);c.restore();
@@ -306,7 +311,7 @@ function drawCam(el,big){
 }
 function camMsg(s){$('#camMsg').textContent=s}
 function camStat(){
-  $('#camStat').innerHTML=movers.map((m,i)=>{const nm=(P[i].name||'').trim()||'Player '+(i+1);return`<div><b>${esc(nm)}</b><span>${!m.lm?"Can't see you yet":m.jumps+' jump'+(m.jumps===1?'':'s')+' · '+m.squats+' squat'+(m.squats===1?'':'s')+(m.jumps&&m.squats?' · Ready!':'')}</span></div>`}).join('')}
+  $('#camStat').innerHTML=movers.map((m,i)=>{const nm=(P[i].name||'').trim()||'Player '+(i+1);return`<div><b>${esc(nm)}</b><span>${!m.lm?"Can't see you yet":m.jumps+' jump'+(m.jumps===1?'':'s')+' · '+m.squats+' squat'+(m.squats===1?'':'s')+' · '+m.steps+' step'+(m.steps===1?'':'s')+(m.jumps&&m.squats?' · Ready!':'')}</span></div>`}).join('')}
 async function camStart(){
   if(!stream){stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});vid.srcObject=stream;await vid.play()}
   if(!poseLM||poseN!==n){camMsg('Loading the body tracker… (the first time takes a few seconds)');
@@ -323,7 +328,7 @@ async function camBegin(){
   movers=P.slice(0,n).map(()=>new Mover());show('camcheck');camStat();
   camState='loading';const go=$('#camGo');go.disabled=true;go.textContent='Start the race!';camMsg('Starting the camera… If the browser asks, choose Allow.');
   cancelAnimationFrame(camRaf);const tick=()=>{camRaf=requestAnimationFrame(tick);const now=performance.now();if(camState==='ok')camDetect(now,false);tickMovers(1/60);drawCam($('#camcv'),true);if(now-statT>250){statT=now;camStat()}};tick();
-  try{await camStart();camState='ok';go.disabled=false;camMsg('Stand back so the camera sees you from head to knees, then try a jump and a squat!')}
+  try{await camStart();camState='ok';go.disabled=false;camMsg('Stand back so the camera sees you from head to feet, then try a jump, a squat and running on the spot!')}
   catch(e){camState='err';go.disabled=false;go.textContent='Try again';camMsg(camErr(e))}
 }
 function owner(col,i){for(let j=0;j<n;j++)if(j!==i&&P[j].col===col)return j;return -1}
@@ -354,7 +359,7 @@ function makeTrack(R){const a=[],cm=mode==='cam',gap=cm?380:260;let x=520,lc=-1e
   return a.sort((p,q)=>p.x-q.x)}
 function makeEvents(R){const e=[];let t=6+R()*1.5;while(t<150){e.push({w:t,p:t+WARN,e:t+WARN+1.8});t+=9+R()*3+(mode==='cam'?2:0)}return e}
 function evAt(t){for(let i=0;i<EV.length;i++){const e=EV[i];if(t>=e.w&&t<e.e)return i;if(t<e.w)break}return -1}
-function mk(o){return Object.assign({x:100,h:0,vy:0,hideHeld:false,hk:false,hp:false,hm:false,prevHide:false,jumps:0,squats:0,hiding:false,boost:0,stun:0,sticky:0,got:new Set(),hit:new Set(),cookies:0,fin:null,place:0,splash:-1,jb:0,msg:'',mt:0,flash:0},o)}
+function mk(o){return Object.assign({x:100,h:0,vy:0,hideHeld:false,hk:false,hp:false,hm:false,prevHide:false,jumps:0,squats:0,run:0,steps:0,hiding:false,boost:0,stun:0,sticky:0,got:new Set(),hit:new Set(),cookies:0,fin:null,place:0,splash:-1,jb:0,msg:'',mt:0,flash:0},o)}
 function sizeStage(){const h=Math.max(300,mode==='cam'?innerHeight-195:Math.min(innerHeight-150,70+lanes.length*240));stage.style.height=h+'px';resize()}
 function resize(){const b=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);VW=Math.max(1,b.width);VH=Math.max(1,b.height);cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr);laneH=(VH-HUD)/Math.max(1,lanes.length);SC=Math.min(laneH/150,VW/460)}
 function startRace(){
@@ -362,16 +367,16 @@ function startRace(){
   if(cm)movers=P.slice(0,n).map(()=>new Mover());
   const R=rng((Math.random()*2147483647)|0);track=makeTrack(R);EV=makeEvents(R);racers=[];lanes=[];
   for(let i=0;i<n;i++){const p=P[i],r=mk({name:(p.name||'').trim()||'Player '+(i+1),col:p.col,ch:p.ch,robot:false,lane:i,pace:1});racers.push(r);lanes.push(r)}
-  if(robots&&n<4){const used=new Set(P.slice(0,n).map(p=>p.col));[0,1,2,3].filter(k=>!used.has(k)).forEach((col,j)=>racers.push(mk({name:ROBO[j],col,ch:(j*2+1)%4,robot:true,lane:-1,pace:.95+Math.random()*.04,ai:{jumpAt:62+Math.random()*30,miss:.15+Math.random()*.15,cp:.45,hideAt:1e9,done:new Set()}})))}
+  if(robots&&n<4){const used=new Set(P.slice(0,n).map(p=>p.col));[0,1,2,3].filter(k=>!used.has(k)).forEach((col,j)=>racers.push(mk({name:ROBO[j],col,ch:(j*2+1)%4,robot:true,lane:-1,pace:cm?.9+Math.random()*.05:.95+Math.random()*.04,ai:{jumpAt:62+Math.random()*30,miss:.15+Math.random()*.15,cp:.45,hideAt:1e9,done:new Set()}})))}
   drops=[];phase='count';pre=3;raceT=0;goT=0;doneT=0;curEv=-1;wasPour=false;finCount=0;shown=false;ptrs.clear();
   if(document.activeElement)document.activeElement.blur();
   document.body.classList.add('racing');show('race');
   $('#pip').hidden=!cm;
-  $('#tip').textContent=cm?'Jump for real to jump. Squat down to hide.'+(n>1?' Stay in your spot: Player 1 on the left.':''):coarse?(n>1?'Each lane is one player. Tap the right side to jump, hold the left side to hide.':'Tap the right side to jump. Hold the left side to hide.'):(n>1?lanes.map((r,i)=>r.name+': '+KEYS[i].t).join(' · '):'Keys: '+SOLO.t+'. Or click the lane.');
+  $('#tip').textContent=cm?'Jump for real to jump. Squat down to hide. Run on the spot to go faster.'+(n>1?' Stay in your spot: Player 1 on the left.':''):coarse?(n>1?'Each lane is one player. Tap the right side to jump, hold the left side to hide.':'Tap the right side to jump. Hold the left side to hide.'):(n>1?lanes.map((r,i)=>r.name+': '+KEYS[i].t).join(' · '):'Keys: '+SOLO.t+'. Or click the lane.');
   beep(440,.14,'square',.05);
   cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop);
 }
-function speed(r){let m=r.pace;if(r.boost>0)m*=1.45;if(r.stun>0)m*=.3;if(r.sticky>0)m*=.45;if(r.hiding)m*=.4;return BASE*m}
+function speed(r){let m=r.pace;if(mode==='cam'&&!r.robot)m*=.7+.65*r.run;if(r.boost>0)m*=1.45;if(r.stun>0)m*=.3;if(r.sticky>0)m*=.45;if(r.hiding)m*=.4;return BASE*m}
 function say(r,t){r.msg=t;r.mt=1.1}
 function jump(r){r.vy=JV;r.h=.01;r.jb=0;if(!r.robot){r.jumps++;beep(330,.14,'square',.035,660)}}
 function press(r){if(phase!=='run'||r.fin!=null)return;if(r.h<=0)jump(r);else r.jb=mode==='cam'?.25:.14}
@@ -401,7 +406,7 @@ function update(dt){
   if(phase==='count'){const b=Math.ceil(pre);pre-=dt;const a=Math.ceil(pre);if(a!==b&&a>0)beep(440,.14,'square',.05);if(pre<=0){phase='run';raceT=0;goT=.9;beep(880,.35,'square',.06)}return}
   if(phase!=='run'&&phase!=='done')return;
   if(phase==='run')raceT+=dt;
-  if(mode==='cam'&&phase==='run')lanes.forEach((r,i)=>{const m=movers[i];if(!m)return;if(m.ev){m.ev=false;press(r);r.flash=.18}r.hm=m.down})
+  if(mode==='cam'&&phase==='run')lanes.forEach((r,i)=>{const m=movers[i];if(!m)return;if(m.ev){m.ev=false;press(r);r.flash=.18}r.hm=m.down;r.run=m.run;r.steps=m.steps})
   goT-=dt;
   const ei=evAt(raceT),pouring=ei>=0&&raceT>=EV[ei].p;
   if(ei!==curEv){
@@ -434,6 +439,8 @@ function drawLane(c,r,top,h){
     if(it.k==='c')choc(c,sx,gy,s);else if(!r.got.has(it.id))cookie(c,sx,gy-(it.y+Math.sin(clock*4+it.id)*2)*s,9*s)}
   const dx=(L-10-cam)*s;if(dx<VW+80&&dx>-80){door(c,dx,gy,s,r.fin!=null);c.fillStyle=INK;c.beginPath();c.arc(dx+23*s,gy-102*s,3.2*s,0,7);c.fill();txt(c,'FINISH',dx+23*s,gy-116*s,Math.max(13,16*s))}
   for(const o of racers){if(o===r||(o.fin!=null&&o.x>L+14))continue;const sx=(o.x-cam)*s;if(sx<-30||sx>VW+30)continue;blob(c,sx,gy-o.h*s,s*.85,look(o,.33))}
+  {const rx=(r.x-cam)*s,ry=gy-r.h*s,sp=Math.max(mode==='cam'?r.run:0,r.boost>0?.6:0);
+    if(sp>.15&&r.fin==null&&phase==='run'){c.strokeStyle='rgba(20,20,20,'+(.25+sp*.45)+')';c.lineWidth=Math.max(1.5,2.6*s);c.lineCap='round';c.beginPath();for(let k=0;k<3;k++){const yy=ry-(12+k*10)*s,off=(22+Math.sin(clock*20+k*2)*3)*s;c.moveTo(rx-off,yy);c.lineTo(rx-off-(12+sp*28)*s,yy)}c.stroke()}}
   if(!(r.fin!=null&&r.x>L+14))blob(c,(r.x-cam)*s,gy-r.h*s,s,look(r));
   if(r.mt>0){c.globalAlpha=Math.min(1,r.mt*1.6);txt(c,r.msg,(r.x-cam)*s,gy-(r.h+64+(1.1-r.mt)*18)*s,Math.max(17,22*s),r.msg==='Sticky!'||r.msg==='Oops!'?RED:'#1d6b34');c.globalAlpha=1}
   const fs=Math.round(Math.max(15,Math.min(20,h*.14)));c.font=fs+'px '+FONT;const tw=c.measureText(r.name).width,ct='×'+r.cookies,cw=c.measureText(ct).width,ph=fs+10,ck=fs*.42,px=8,py=top+8;
@@ -441,10 +448,11 @@ function drawLane(c,r,top,h){
   c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText(r.name,px+12,py+ph/2+1);cookie(c,px+12+tw+10+ck,py+ph/2,ck);c.fillStyle=INK;c.fillText(ct,px+12+tw+10+ck*2+4,py+ph/2+1);
   if(r.fin!=null)txt(c,ORD[r.place-1]+' · '+r.fin.toFixed(2)+'s',VW-10,py+ph/2,fs+2,'#1d6b34','right');
   if(r.fin==null){
-    c.setLineDash([5,7]);c.strokeStyle='rgba(20,20,20,.3)';c.lineWidth=2;c.beginPath();c.moveTo(zx,py+ph+8);c.lineTo(zx,gy);c.stroke();c.setLineDash([]);
     const cm=mode==='cam';
-    if(phase==='count'){const z=Math.max(16,Math.min(22,h*.15));txt(c,cm?'SQUAT':'HOLD here',zx/2,top+h*.44,z);txt(c,'to hide',zx/2,top+h*.44+z,z);txt(c,cm?'JUMP':'TAP here',VW*.8,top+h*.44,z);txt(c,'to jump',VW*.8,top+h*.44+z,z)}
-    else{const z=Math.max(13,Math.min(16,gh*.7));txt(c,cm?'squat: hide':'hold: hide',zx/2,gy+gh*.62,z);txt(c,cm?'jump: jump':'tap: jump',VW*.8,gy+gh*.62,z)}
+    if(cm){const bw=Math.min(120,VW*.28),by=py+ph+6;rr(c,px,by,bw,12,6);c.fillStyle='#fff';c.fill();if(r.run>.02){rr(c,px+2,by+2,Math.max(8,(bw-4)*r.run),8,4);c.fillStyle='#F28C28';c.fill()}rr(c,px,by,bw,12,6);c.lineWidth=2;c.strokeStyle=INK;c.stroke();c.font='14px '+FONT;c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText('run power',px+bw+8,by+7)}
+    c.setLineDash([5,7]);c.strokeStyle='rgba(20,20,20,.3)';c.lineWidth=2;c.beginPath();c.moveTo(zx,py+ph+(cm?26:8));c.lineTo(zx,gy);c.stroke();c.setLineDash([]);
+    if(phase==='count'){const z=Math.max(16,Math.min(22,h*.15));txt(c,cm?'SQUAT':'HOLD here',zx/2,top+h*.44,z);txt(c,'to hide',zx/2,top+h*.44+z,z);txt(c,cm?'JUMP':'TAP here',VW*.8,top+h*.44,z);txt(c,'to jump',VW*.8,top+h*.44+z,z);if(cm)txt(c,'RUN on the spot to go faster!',VW*.55,top+h*.2,z)}
+    else{const z=Math.max(13,Math.min(16,gh*.7));txt(c,cm?'squat: hide':'hold: hide',zx/2,gy+gh*.62,z);txt(c,cm?'jump: jump':'tap: jump',VW*.8,gy+gh*.62,z);if(cm)txt(c,'run: faster',VW*.52,gy+gh*.62,z)}
     const m=cm&&movers[lanes.indexOf(r)];
     if(m&&!m.lm)txt(c,"Step into the camera!",VW*.55,top+h*.3,Math.max(16,Math.min(22,h*.15)),RED);
   }
@@ -478,7 +486,7 @@ function showResults(){
   else if(best&&typeof best.t==='number')line='Fastest ever: '+best.n+' in '+best.t.toFixed(2)+'s';
   $('#winT').textContent=w.robot?w.name+' is the quickest! Can you beat the robots next time?':w.name+' is the quickest!';
   $('#best').textContent=line;
-  $('#board').innerHTML=order.map((o,i)=>`<li><span class="place">${i+1}</span><canvas data-k="${i}"></canvas><span class="nm">${esc(o.name)}<small>${o.robot?'Robot racer':'Player '+(o.lane+1)+' · '+o.jumps+' jump'+(o.jumps===1?'':'s')+', '+o.squats+(mode==='cam'?' squat':' hide')+(o.squats===1?'':'s')}</small></span><span class="tm">${o.fin.toFixed(2)}s<small>${o.cookies} cookie${o.cookies===1?'':'s'}</small></span></li>`).join('');
+  $('#board').innerHTML=order.map((o,i)=>`<li><span class="place">${i+1}</span><canvas data-k="${i}"></canvas><span class="nm">${esc(o.name)}<small>${o.robot?'Robot racer':'Player '+(o.lane+1)+' · '+o.jumps+' jump'+(o.jumps===1?'':'s')+', '+o.squats+(mode==='cam'?' squat':' hide')+(o.squats===1?'':'s')+(mode==='cam'?', '+o.steps+' steps':'')}</small></span><span class="tm">${o.fin.toFixed(2)}s<small>${o.cookies} cookie${o.cookies===1?'':'s'}</small></span></li>`).join('');
   show('results');
   document.querySelectorAll('#board canvas').forEach(el=>{const o=order[+el.dataset.k],{c,W,H}=fit(el);c.clearRect(0,0,W,H);blob(c,W/2,H-4,H/60,{fill:COLS[o.col].f,ch:o.ch,robot:o.robot})});
   {const{c,W,H}=fit($('#wincv'));c.fillStyle='#fff';c.fillRect(0,0,W,H);const s=H/70,gy=H-12;c.strokeStyle=INK;c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(8,gy);c.lineTo(W-8,gy);c.stroke();cookie(c,W*.2,H*.22,6*s);cookie(c,W*.82,H*.3,5*s);blob(c,W/2,gy,s,{fill:COLS[w.col].f,ch:w.ch,robot:w.robot,t:2})}
